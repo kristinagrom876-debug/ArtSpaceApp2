@@ -1,6 +1,7 @@
 package com.example.artspaceapp
 
 import android.os.Bundle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
@@ -36,41 +37,19 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun ArtSpaceApp() {
-    var currentArtwork by remember { mutableStateOf(1) }
-
-    val imageRes: Int
-    val title: String
-    val artistAndYear: String
-
-    when (currentArtwork) {
-        1 -> {
-            imageRes = R.drawable.artwork1
-            title = "Earth from space"
-            artistAndYear = "Атмосферные подборки (2020)"
-        }
-        2 -> {
-            imageRes = R.drawable.artwork2
-            title = "Milky Way Views"
-            artistAndYear = "Milky Way  (2025)"
-        }
-        else -> {
-            imageRes = R.drawable.artwork3
-            title = "The Milky Way"
-            artistAndYear = "by Jason Huert (2019)"
-        }
-    }
-
+fun ArtSpaceApp(model: ArtSpaceViewModel = viewModel()) {
+    val state by model.uiState.collectAsState()
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .safeDrawingPadding()
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Image(
-            painter = painterResource(id = imageRes),
-            contentDescription = null,
+            painter = painterResource(id = state.imageRes),
+            contentDescription = state.title,
             modifier = Modifier
                 .weight(1f)
                 .border(2.dp, Color.Black)
@@ -82,8 +61,8 @@ fun ArtSpaceApp() {
                 .border(2.dp, Color.Gray)
                 .padding(8.dp)
         ) {
-            Text(text = title, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-            Text(text = artistAndYear, fontSize = 16.sp)
+            Text(text = state.title, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text(text = state.artistAndYear, fontSize = 16.sp)
         }
         Spacer(modifier = Modifier.height(16.dp))
         Row(
@@ -91,17 +70,17 @@ fun ArtSpaceApp() {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Button(
-                onClick = { if (currentArtwork > 1) currentArtwork-- },
+                onClick = model::previousArtwork,
                 modifier = Modifier.weight(1f),
-                enabled = currentArtwork > 1
+                enabled = state.currentArtwork > 1
             ) {
                 Text(stringResource(R.string.previous))
             }
             Spacer(modifier = Modifier.width(8.dp))
             Button(
-                onClick = { if (currentArtwork < 3) currentArtwork++ },
+                onClick = model::nextArtwork,
                 modifier = Modifier.weight(1f),
-                enabled = currentArtwork < 3
+                enabled = state.currentArtwork < 3
             ) {
                 Text(stringResource(R.string.next))
             }

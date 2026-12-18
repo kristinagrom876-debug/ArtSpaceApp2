@@ -20,6 +20,6 @@ class ArtSpaceUITests {
             }
         }
         composeTestRule.onNodeWithText("Next").performClick()
-        composeTestRule.onNodeWithText("Artwork Title 2").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Milky Way Views").assertIsDisplayed()
     }
 }
